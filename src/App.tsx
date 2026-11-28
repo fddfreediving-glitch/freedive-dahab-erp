@@ -72,6 +72,7 @@ export default function App() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const demoLoginEnabled = import.meta.env.VITE_ALLOW_DEMO_LOGIN === 'true';
+  const publicDemoEnabled = import.meta.env.VITE_PUBLIC_DEMO_MODE === 'true';
 
   // Core ERP State
   const [students, setStudents] = useState<Student[]>([]);
@@ -366,6 +367,20 @@ export default function App() {
 
   // Logged out portal
   if (!currentUser) {
+    if (publicDemoEnabled) {
+      return (
+        <div className="min-h-screen bg-[#0F172A] flex items-center justify-center p-4">
+          <section className="w-full max-w-lg rounded-2xl border border-slate-700 bg-[#1E293B] p-8 text-center text-white shadow-xl">
+            <BrandMark className="mx-auto h-28 max-w-[240px]" />
+            <h1 className="mt-4 text-xl font-bold">Client demo is temporarily unavailable</h1>
+            <p className="mt-2 text-sm text-slate-300">The demo service could not connect. Please try again in a moment.</p>
+            <button type="button" onClick={() => window.location.reload()} className="mt-6 rounded-xl bg-[#4C8BF5] px-5 py-3 text-sm font-bold text-white">
+              Try again
+            </button>
+          </section>
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen bg-[#F4F6FA] dark:bg-[#0F172A] flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white dark:bg-[#1E293B] border border-[#E8EEF7] dark:border-slate-800 rounded-2xl shadow-xl p-8 space-y-6">
@@ -517,6 +532,7 @@ export default function App() {
           currentUser={currentUser}
           onRoleSwitch={handleRoleSwitch}
           demoEnabled={demoLoginEnabled}
+          publicDemoEnabled={publicDemoEnabled}
           lang={lang}
           onLanguageChange={setLang}
           onLogout={handleLogout}
@@ -531,6 +547,12 @@ export default function App() {
 
         {/* Content Area */}
         <main className="flex-1 px-4 sm:px-8 py-4 space-y-6 max-w-7xl w-full mx-auto">
+          {publicDemoEnabled && (
+            <aside role="note" className="rounded-2xl border border-sky-400/30 bg-sky-950/50 px-4 py-3 text-sm text-sky-100">
+              <strong className="font-semibold">Public client demo · Synthetic data only.</strong>{' '}
+              This environment is for trying the ERP interface. Do not enter real customer, payment, staff, or medical information. Demo changes may be cleared when the service restarts.
+            </aside>
+          )}
           <Suspense fallback={<div role="status" className="min-h-48 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800/70" aria-label="Loading ERP page" />}>
             {activeTab === 'dashboard' && (
               <DashboardView

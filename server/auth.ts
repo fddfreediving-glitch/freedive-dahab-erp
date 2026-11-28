@@ -13,6 +13,16 @@ export interface AuthUser {
   certifications?: string;
 }
 
+let publicDemoUser: AuthUser | null = null;
+
+/** Enables guest access only after the startup demo-database guard succeeds. */
+export function activatePublicDemoAccess(user: AuthUser): void {
+  if (process.env.PUBLIC_DEMO_MODE !== 'true') {
+    throw new Error('Public demo access is disabled.');
+  }
+  publicDemoUser = user;
+}
+
 // Extend Express Request
 declare global {
   namespace Express {
@@ -72,7 +82,7 @@ export function logAudit(params: {
       params.entityType,
       params.entityId || null,
       detailsStr,
-      params.ip || null,
+      process.env.PUBLIC_DEMO_MODE === 'true' ? null : (params.ip || null),
       new Date().toISOString()
     );
   } catch (err) {
@@ -94,6 +104,12 @@ export function getAuthToken(req: Request): string | null {
 
 // Authentication middleware
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
+  if (publicDemoUser) {
+    req.user = publicDemoUser;
+    next();
+    return;
+  }
+
   const token = getAuthToken(req);
   if (!token) {
     res.status(401).json({ error: 'Authentication required. Please sign in.' });

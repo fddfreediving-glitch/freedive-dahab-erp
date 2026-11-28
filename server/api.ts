@@ -95,6 +95,10 @@ function parsePosCatalogItem(value: unknown): { item?: PosCatalogItemInput; erro
 // ==========================================
 
 apiRouter.post('/auth/login', (req: Request, res: Response): void => {
+  if (process.env.PUBLIC_DEMO_MODE === 'true') {
+    res.status(404).json({ error: 'Password sign-in is disabled in the public demo.' });
+    return;
+  }
   const { email, password } = req.body;
   if (!email || !password) {
     res.status(400).json({ error: 'Email and password are required' });

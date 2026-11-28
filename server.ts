@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 import { db, initializeDatabase } from './server/db.js';
 import { seedInitialData } from './server/seed.js';
 import { bootstrapProductionOwner } from './server/production-bootstrap.js';
+import { initializePublicDemoDatabase } from './server/public-demo.js';
 import { apiRouter } from './server/api.js';
 
 dotenv.config();
@@ -24,8 +25,13 @@ async function startServer() {
 
   // Never insert local demo users or customer fixtures into a production database.
   initializeDatabase();
-  if (isProduction) bootstrapProductionOwner();
-  else seedInitialData();
+  if (process.env.PUBLIC_DEMO_MODE === 'true') {
+    initializePublicDemoDatabase();
+  } else if (isProduction) {
+    bootstrapProductionOwner();
+  } else {
+    seedInitialData();
+  }
 
   // Basic security and parsing middlewares
   app.use(express.json());

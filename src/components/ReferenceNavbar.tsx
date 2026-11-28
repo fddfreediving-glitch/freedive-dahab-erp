@@ -23,6 +23,7 @@ interface ReferenceNavbarProps {
   currentUser: User | null;
   onRoleSwitch: (role: UserRole) => void;
   demoEnabled?: boolean;
+  publicDemoEnabled?: boolean;
   lang: Language;
   onLanguageChange: (lang: Language) => void;
   onLogout: () => void;
@@ -39,6 +40,7 @@ export const ReferenceNavbar: React.FC<ReferenceNavbarProps> = ({
   currentUser,
   onRoleSwitch,
   demoEnabled = false,
+  publicDemoEnabled = false,
   lang,
   onLanguageChange,
   onLogout,
@@ -267,7 +269,7 @@ export const ReferenceNavbar: React.FC<ReferenceNavbarProps> = ({
                 )}
               </div>
 
-              <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
+              {!publicDemoEnabled && <div className="pt-1 border-t border-slate-100 dark:border-slate-800">
                 <button
                   onClick={() => {
                     setProfileMenuOpen(false);
@@ -278,7 +280,7 @@ export const ReferenceNavbar: React.FC<ReferenceNavbarProps> = ({
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
                 </button>
-              </div>
+              </div>}
             </div>
           )}
         </div>
